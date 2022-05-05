@@ -6,6 +6,30 @@
 ## 2) 소셜 로그인 구현시 처음 로그인 할 때 에러 로그가 찍히고, 그 다음부터 로그인 할 땐 에러 없이 잘 작동 됨<p>
 → 코드 작성시 if문으로 처음 로그인 하는 유저의 경우 강제 회원가입과 로그인을 하라는 조건문이 있는데 if문 마지막에 return 값을 안 써줘서 발생한 오류<p>
 → return 값으로 해당 유저의 정보를 던져줌으로써 오류 해결<p>
+```
+  if (findKakao == null) {
+            //회원가입
+            //username = kakaoNickname
+            String nickName = kakaoUserInfoDto.getUserName();
+
+            //password : random UUID
+            String password = UUID.randomUUID().toString();
+            String encodedPassword = passwordEncoder.encode(password);
+            // email : kakao email
+            String email = kakaoUserInfoDto.getEmail();
+
+            User kakaoUser = User.builder()
+                    .userName(nickName)
+                    .userEmail(email)
+                    .kakaoId(kakaoId)
+                    .userPw(encodedPassword)
+                    .userLevel(0)
+                    .build();
+
+            repository.save(kakaoUser);
+            return kakaoUser;
+        }
+```
 
 ## 3) 소셜 로그인 구현 후 프론트와 합칠 때, 404 에러 발생<p>
 → redirect_uri 주소가 프론트와 맞지 않아 발생<p>
@@ -16,7 +40,14 @@
 → 2차 시도) 시간을 초로 쪼개서 비교해보려 함 →  결국 날짜도 같이 비교되어야하기 때문에 조건문이 완벽하지 않아 실패<p>
 → 3차 시도) Date Class에서 제공하는 compareTo()메소드를 이용하여 비교 → 인자보다 미래, 혹은 과거인지를 비교함으로써 조건문 완성 성공!<p>
 Date Class를 많이 다뤄본 적이 없어 이런 메소드를 제공하는 줄 몰랐다. 조금 멀리 돌아오긴 했지만, 덕분에 새로운 지식들을 많이 배울 수 있어 한층 더 발전 한 것 같아 만족한다.
-
+```
+ //compareTo() > 0 : 인자보다 미래
+        //compareTo() < 0 : 인자보다 과거
+        //compareTo() == 0 : 인자와 같은 시간
+        if (today.compareTo(setDay) < 0){
+            today.add(Calendar.DATE, -1); //오전 5시보다 과거라면, 현재 날짜에서 -1
+        }
+```
 ## 5) Admin 페이지 기능 구현시 팀을 삭제 할 때, 팀 삭제가 안되던 문제<p>
 → 연관관계 매핑시, 외래키 주인 설정 누락<p>
 → 다대일 중 '다'에 해당하는 테이블을 외래키 주인으로 설정하고, '일'인 테이블에 mappedBy를 사용하여 연관관계의 주인을 명시<p>
