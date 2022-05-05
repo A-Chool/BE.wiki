@@ -52,3 +52,29 @@ Date Class를 많이 다뤄본 적이 없어 이런 메소드를 제공하는 �
 → 연관관계 매핑시, 외래키 주인 설정 누락<p>
 → 다대일 중 '다'에 해당하는 테이블을 외래키 주인으로 설정하고, '일'인 테이블에 mappedBy를 사용하여 연관관계의 주인을 명시<p>
 → 연관관계의 주인이 아닐 경우라도, 정보를 삭제 할 수 있게 cascade = CascadeType.REMOVE를 같이 사용함으로써 문제 해결
+```
+    @OneToMany(mappedBy = "weekTeam", cascade = CascadeType.REMOVE)
+    private List<Member> memberList;
+```
+
+## 6) Calendar 사용시, LocalDate.now 기준으로 달력 설정시 시간 오류<p>
+→ 년, 월, 일, 시간별로 하나씩 뽑을 땐 정상 값이 뽑히지만, 하나로 합쳐진 값을 뽑을 땐 현재 시간과 다르게 표기 됨
+→ 각 각 하나씩 뽑아서 string 으로 바꾸고, 바꾼 string들을 하나로 합치고, 다시 date 타입으로 포맷 후 캘린더 셋팅
+```
+    ZonedDateTime nowSeoul = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
+
+    //String yyyy-MM-dd HH:mm:ss 형식으로 return; 현재 시간
+    public String sumDateTime(){
+        String nowYear = String.valueOf(nowSeoul.getYear());
+        String nowMonth = String.valueOf(nowSeoul.getMonthValue());
+        String nowDay = String.valueOf(nowSeoul.getDayOfMonth());
+        String nowTime = nowSeoul.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        return nowYear+ "-" + nowMonth+ "-" + nowDay+ " " + nowTime;
+    }
+
+        Calendar today = checkInValidator.todayCalender(date); //현재 시간 기준 날짜
+        String sumDateTime = checkInValidator.sumDateTime(); //String yyyy-MM-dd HH:mm:ss 현재시간
+        Date nowFormatter = formatter.parse(sumDateTime); //Date 형식으로 포맷
+        today.setTime(nowFormatter);
+```
+ 
