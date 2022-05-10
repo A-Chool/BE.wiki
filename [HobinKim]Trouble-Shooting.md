@@ -37,7 +37,7 @@ cors 문제 WebSockConfig > registerStompEndpoints > setAllowedOriginPatterns �
 # 3) Redis에 저장된 마지막 ChatMessage 불러오기
 채팅방 목록을 불러올 때, 프론트에 전달 해주는 과정에서 마지막 채팅 내역까지 같이 내려주기 위해 ChatRoomDto에 lastMessage 추가해려 했으나
 ```
-        java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.RoutineGongJakSo.BE.chat.model.ChatMessage
+    java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.RoutineGongJakSo.BE.chat.model.ChatMessage
 ```
 형변환 Error Log Message가 계속 떠서 Type을 변환
 ```
