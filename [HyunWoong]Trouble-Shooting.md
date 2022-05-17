@@ -121,3 +121,20 @@ sudo vi /etc/fstab
 /swapfile swap swap defaults 0 0
 ```
 
+10) Jenkins 로 CI/CD 구현시 GitHub Webhook 를 연동해 구현하였는데 이 때, gitignore 가 적용된 파일들을 어떻게 가져 올 것인가에 대한 문제 <p>
+→ 직접 Jenkins Server 의 Container 로 파일을 밀어넣음으로써 해결<p>
+→ 완벽한 트러블 슈팅은 아니지만, gitignore 해 놓은 파일들은 주로 노출되면 안되는 키 값들이 들어있으므로 소규모 프로젝트에서는 자주 바뀌지 않음<p>
+```
+//호스트에서 컨테이너로 파일 전송하기
+/home/ubuntu/java 파일을 jenkins 컨테이너의 /home/workspace/main 디렉토리에 옮기고 싶으면
+
+//예제
+sudo docker cp /home/ubuntu/java jenkins:/home/workspace/main
+
+//컨테이너에서 호스트로 파일 전송하기
+// jenkins 컨테이너의 /home/workspace/main/java 파일을 /home/ubuntu 디렉토리로 옮기고 싶은 경우 
+sudo docker cp containerName:/path/filename /path/
+
+//예제
+sudo docker cp jenkins:/home/workspace/main/java /home/ubuntu
+```
