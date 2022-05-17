@@ -106,4 +106,18 @@ sudo su
 
 → 상단의 멤버변수로 선언한 ZonedDateTime을 지우고, 각 메소드마다 새롭게 선언해줌으로써 해당 이슈를 해결할 수 있었다. <p>
 
+ ## 9) EC2 프리티어 Server에서 Jenkins 구현시 자꾸 Server가 죽는 문제<p>
+프리티어 서버로 감당하기엔 Jenkins이 너무 헤비 했던게 원인<p>
+→ 프리티어 서버에서 swap 메모리를 할당해줌으로써 해결<p>
+→ 프리티어 EC2 기본 RAM이 1GB 여서, 2GB(128 MB * 16) swap 파일을 만들어 할당해 줌<p>
+
+```
+sudo dd if=/dev/zero of=/swapfile bs=128M count=16
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+sudo swapon -s
+sudo vi /etc/fstab
+/swapfile swap swap defaults 0 0
+```
 
