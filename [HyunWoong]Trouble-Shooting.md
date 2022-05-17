@@ -138,3 +138,5 @@ sudo docker cp containerName:/path/filename /path/
 //예제
 sudo docker cp jenkins:/home/workspace/main/java /home/ubuntu
 ```
+자세한 내용은 블로그에 정리해뒀다.<p>
+https://woong0926.tistory.com/52 
