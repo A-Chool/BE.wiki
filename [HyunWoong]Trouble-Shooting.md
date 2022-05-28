@@ -140,3 +140,25 @@ sudo docker cp jenkins:/home/workspace/main/java /home/ubuntu
 ```
 자세한 내용은 블로그에 정리해뒀다.<p>
 https://woong0926.tistory.com/52 
+
+11) 연관관계를 갖고 있는 테이블을 조회시 N+1 문제가 발생 <p>
+→ QueryDsl fetchJoin() 을 사용해 해결<p>
+
+```
+public class AnalysisRepositoryImpl implements AnalysisRepositoryCustom {
+    private final JPAQueryFactory queryFactory;
+
+    public AnalysisRepositoryImpl(EntityManager em) {
+        this.queryFactory = new JPAQueryFactory(em);
+    }
+
+    public List<Analysis> findByAnalysisWithUser(User user) {
+        return queryFactory
+                .selectFrom(QAnalysis.analysis)
+                .join(QAnalysis.analysis.user, QUser.user)
+                .fetchJoin()
+                .where(QAnalysis.analysis.user.eq(user))
+                .fetch();
+    }
+}
+```
