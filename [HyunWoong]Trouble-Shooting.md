@@ -121,7 +121,7 @@ sudo vi /etc/fstab
 /swapfile swap swap defaults 0 0
 ```
 
-10) Jenkins 로 CI/CD 구현시 GitHub Webhook 를 연동해 구현하였는데 이 때, gitignore 가 적용된 파일들을 어떻게 가져 올 것인가에 대한 문제 <p>
+## 10) Jenkins 로 CI/CD 구현시 GitHub Webhook 를 연동해 구현하였는데 이 때, gitignore 가 적용된 파일들을 어떻게 가져 올 것인가에 대한 문제 <p>
 → 직접 Jenkins Server 의 Container 로 파일을 밀어넣음으로써 해결<p>
 → 완벽한 트러블 슈팅은 아니지만, gitignore 해 놓은 파일들은 주로 노출되면 안되는 키 값들이 들어있으므로 소규모 프로젝트에서는 자주 바뀌지 않음<p>
 ```
@@ -141,7 +141,7 @@ sudo docker cp jenkins:/home/workspace/main/java /home/ubuntu
 자세한 내용은 블로그에 정리해뒀다.<p>
 https://woong0926.tistory.com/52 
 
-11) 연관관계를 갖고 있는 테이블을 조회시 N+1 문제가 발생 <p>
+## 11) 연관관계를 갖고 있는 테이블을 조회시 N+1 문제가 발생 <p>
 → QueryDsl fetchJoin() 을 사용해 해결<p>
 
 ```
