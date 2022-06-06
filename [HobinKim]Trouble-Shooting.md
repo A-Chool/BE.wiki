@@ -49,3 +49,56 @@ java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.Rout
     }
 ```
 
+# 4) SSE 
+![](https://s3.us-west-2.amazonaws.com/secure.notion-static.com/d964283b-5a0e-4b7b-b5b7-b81b2007a850/%E1%84%8E%E1%85%A6%E1%84%8F%E1%85%B3%E1%84%8B%E1%85%B5%E1%86%AB_%E1%84%91%E1%85%A6%E1%84%8B%E1%85%B5%E1%84%8C%E1%85%B5.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAT73L2G45EIPT3X45%2F20220606%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20220606T072324Z&X-Amz-Expires=86400&X-Amz-Signature=d6d7aa0ae98c0b32bab9ee09c181ea19562e11185cefdbaa1ca904c9600372ca&X-Amz-SignedHeaders=host&response-content-disposition=filename%20%3D%22%25E1%2584%258E%25E1%2585%25A6%25E1%2584%258F%25E1%2585%25B3%25E1%2584%258B%25E1%2585%25B5%25E1%2586%25AB%2520%25E1%2584%2591%25E1%2585%25A6%25E1%2584%258B%25E1%2585%25B5%25E1%2584%258C%25E1%2585%25B5.png%22&x-id=GetObject)
+체크인 페이지에서 온라인 / 오프라인 확인을 위해 3분마다 클라이언트에서 서버로 pull Request 를 보냄 -> 비효율 적이라 판단.
+
+체크인 페이지에 들어올 때 subscribe, 체크인 / 체크 아웃이 눌릴 때 마다 구독자들에게 event 발행 -> 누른 유저의 정보를 보냄
+
+```
+@GetMapping(value = "/api/subscribe/{id}" , produces = "text/event-stream")
+    public SseEmitter subscribe(@PathVariable String id) {
+        SseEmitter emitter = new SseEmitter(timeout);
+        CLIENTS.put(id, emitter);
+
+        emitter.onTimeout(() -> CLIENTS.remove(id));
+        emitter.onCompletion(() -> CLIENTS.remove(id));
+        return emitter;
+    }
+
+    @Async
+    public void publishCheckIn(CheckIn checkin, boolean lateCheck) {
+        log.info("publishCheckIn");
+        log.info("userName : {}", checkin.getUser().getUserName());
+        Set<String> deadIds = new HashSet<>();
+
+        CLIENTS.forEach((id, emitter) -> {
+            try {
+                emitter.send(new SseDto.CheckInResponse(checkin, lateCheck), MediaType.APPLICATION_JSON);
+            } catch (Exception e) {
+                deadIds.add(id);
+                log.warn("disconnected id : {}", id);
+            }
+        });
+
+        deadIds.forEach(CLIENTS::remove);
+    }
+
+    @Async
+    public void publishCheckOut(User user) {
+        log.info("publishCheckOut");
+        log.info("userName : {}", user.getUserName());
+        Set<String> deadIds = new HashSet<>();
+
+        CLIENTS.forEach((id, emitter) -> {
+            try {
+                emitter.send(new SseDto.CheckInResponse(user), MediaType.APPLICATION_JSON);
+            } catch (Exception e) {
+                deadIds.add(id);
+                log.warn("disconnected id : {}", id);
+            }
+        });
+
+        deadIds.forEach(CLIENTS::remove);
+    }
+```
