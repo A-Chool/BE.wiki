@@ -56,7 +56,7 @@ java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.Rout
 체크인 페이지에 들어올 때 subscribe, 체크인 / 체크 아웃이 눌릴 때 마다 구독자들에게 event 발행 -> 누른 유저의 정보를 보냄
 
 ```
-@GetMapping(value = "/api/subscribe/{id}" , produces = "text/event-stream")
+    @GetMapping(value = "/api/subscribe/{id}" , produces = "text/event-stream")
     public SseEmitter subscribe(@PathVariable String id) {
         SseEmitter emitter = new SseEmitter(timeout);
         CLIENTS.put(id, emitter);
@@ -101,4 +101,38 @@ java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.Rout
 
         deadIds.forEach(CLIENTS::remove);
     }
+```
+
+# 5) 신규 유저 가입 알림 기능 추가
+서비스 특성상 신규 유저가 가입을 하게 되면 팀을 배정받아야 정상적으로 서비스를 이용 할 수 있다.
+
+하지만 신규 유저가 가입 하기만을 계속 기다릴 수는 없기 때문에, 신규 가입을 하게 되면 Slack에 메시지가 오게끔 설정
+```
+@Slf4j
+@Component
+public class SlackAlert {
+
+    @Value("${logging.slack.webhook-uri}")
+    private String slackUrl;
+
+    public void joinAlert(User user) {
+        log.info("joinAlert");
+        HttpHeaders headers = new HttpHeaders();
+
+        headers.add("Content-type", "application/json; charset=utf-8");
+
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("text", user.getUserName() + " 신규회원 가입 " + new DateTime());
+        String body = jsonObject.toString();
+
+        HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
+        RestTemplate restTemplate = new RestTemplate();
+
+        ResponseEntity<String> responseEntity = restTemplate.exchange(slackUrl, HttpMethod.POST, requestEntity, String.class);
+
+        HttpStatus httpStatus = responseEntity.getStatusCode();
+        int status = httpStatus.value();
+        String response = responseEntity.getBody();
+    }
+}
 ```
