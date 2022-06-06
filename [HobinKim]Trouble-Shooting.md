@@ -1,4 +1,4 @@
-# 1) 프론트에서 웹 소켓 연결 불가능 현상
+### 1) 프론트에서 웹 소켓 연결 불가능 현상
 cors 문제 WebSockConfig > registerStompEndpoints > setAllowedOriginPatterns 로 변경후 해결
 ```
     @Override
@@ -8,7 +8,7 @@ cors 문제 WebSockConfig > registerStompEndpoints > setAllowedOriginPatterns �
     }
 ```
 
-# 2) Redis 의 읽기 힘든값 저장되는 현상
+### 2) Redis 의 읽기 힘든값 저장되는 현상
 ```\xac\xed\x00\x05t\x00\x03roomId``` 와 같이 저장되는 현상이 있었다. redisTemplate의 설정을 변경하여 해결하였다. 이때 의존성 주입이 필요함
 
 참고한 사이트 https://yakolla.tistory.com/46
@@ -34,7 +34,7 @@ cors 문제 WebSockConfig > registerStompEndpoints > setAllowedOriginPatterns �
     }
 ```
 
-# 3) Redis에 저장된 마지막 ChatMessage 불러오기
+### 3) Redis에 저장된 마지막 ChatMessage 불러오기
 채팅방 목록을 불러올 때, 프론트에 전달 해주는 과정에서 마지막 채팅 내역까지 같이 내려주기 위해 ChatRoomDto에 lastMessage 추가해려 했으나
 ```
 java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.RoutineGongJakSo.BE.chat.model.ChatMessage
@@ -49,7 +49,7 @@ java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.Rout
     }
 ```
 
-# 4) SSE 
+### 4) SSE 
 ![](https://s3.us-west-2.amazonaws.com/secure.notion-static.com/d964283b-5a0e-4b7b-b5b7-b81b2007a850/%E1%84%8E%E1%85%A6%E1%84%8F%E1%85%B3%E1%84%8B%E1%85%B5%E1%86%AB_%E1%84%91%E1%85%A6%E1%84%8B%E1%85%B5%E1%84%8C%E1%85%B5.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAT73L2G45EIPT3X45%2F20220606%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20220606T072324Z&X-Amz-Expires=86400&X-Amz-Signature=d6d7aa0ae98c0b32bab9ee09c181ea19562e11185cefdbaa1ca904c9600372ca&X-Amz-SignedHeaders=host&response-content-disposition=filename%20%3D%22%25E1%2584%258E%25E1%2585%25A6%25E1%2584%258F%25E1%2585%25B3%25E1%2584%258B%25E1%2585%25B5%25E1%2586%25AB%2520%25E1%2584%2591%25E1%2585%25A6%25E1%2584%258B%25E1%2585%25B5%25E1%2584%258C%25E1%2585%25B5.png%22&x-id=GetObject)
 체크인 페이지에서 온라인 / 오프라인 확인을 위해 3분마다 클라이언트에서 서버로 pull Request 를 보냄 -> 비효율 적이라 판단.
 
@@ -103,10 +103,12 @@ java.lang.ClassCastException: java.util.LinkedHashMap cannot be cast to com.Rout
     }
 ```
 
-# 5) 신규 유저 가입 알림 기능 추가
+### 5) 신규 유저 가입 알림 기능 추가
 서비스 특성상 신규 유저가 가입을 하게 되면 팀을 배정받아야 정상적으로 서비스를 이용 할 수 있다.
 
 하지만 신규 유저가 가입 하기만을 계속 기다릴 수는 없기 때문에, 신규 가입을 하게 되면 Slack에 메시지가 오게끔 설정
+![image](https://user-images.githubusercontent.com/40729223/172115788-c3d7460a-5d2e-4f5a-adbe-479031daaeb7.png)
+
 ```
 @Slf4j
 @Component
