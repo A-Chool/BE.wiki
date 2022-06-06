@@ -173,3 +173,25 @@ public class AnalysisRepositoryImpl implements AnalysisRepositoryCustom {
 
 <p> 그래서 앞에 0이 붙는게 문제라면, 간단하게 String 형태를 int 형으로 변환해서 비교하기로 했다. int 형으로 변환하면 앞자리에 붙은 0은 자동으로 사라지기 때문이다.
 다행히 해당 방법을 적용한 로직은 아무런 오류 없이 잘 작동하는 걸 확인 할 수 있었다. </p>
+
+```
+//본인 일별 공부시간
+        for (int i = 1; i <= lastDay; i++) {
+            int getDay = i;
+
+            String day ="";
+            String getString = getDay + ":" + "0";
+          
+            for (Analysis find : targetUser) {
+                String[] getDate = find.getDate().split("-");
+
+                if (getDay == Integer.valueOf(getDate[2]) && getM == Integer.valueOf(getDate[1])) {
+                    log.info("====확인{}=======", getDate[1]);
+                    String[] getDaySum = find.getDaySum().split(":");
+                    Long getNum = Long.valueOf(getDaySum[0]);
+                    getString = getDay + ":" + String.valueOf(getNum);
+                }
+            }
+            getMyTotal.add(getString);
+        }
+```
